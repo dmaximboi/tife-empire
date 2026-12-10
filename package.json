@@ -1,0 +1,5 @@
+{
+  "name": "tife-preorder-empire",
+  "private": true,
+  "engines": { "node": ">=18" }
+}

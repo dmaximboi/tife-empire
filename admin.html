@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Admin · Tife Preorder Empire</title>
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' https://cdn.tailwindcss.com https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://cdn.tailwindcss.com https://accounts.google.com; frame-src https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="js/tw-config.js"></script>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="antialiased">
+<div class="admin-wrap">
+<header class="flex items-center justify-between gap-3 mb-8">
+<div>
+<p class="text-gold text-xs tracking-[.2em] uppercase">Staff only</p>
+<h1 class="font-serif text-3xl font-bold">Admin</h1>
+</div>
+<div class="flex gap-2">
+<a href="index.html" class="btn o !py-2 !px-4 text-sm">Storefront</a>
+<button type="button" id="logout" class="btn ghost !py-2 !px-4 text-sm hidden">Log out</button>
+</div>
+</header>
+
+<section id="loginView" class="login-box tile rounded-3xl p-6">
+<h2 class="font-serif text-2xl font-bold">Staff sign in</h2>
+<div id="googleGate">
+<p class="note mt-2">If you are signed into the store Gmail in this browser, continue with Google. The Admin link stays hidden for everyone else.</p>
+<div id="gbtn" class="mt-4"></div>
+</div>
+<div id="passBox" hidden>
+<label class="field-label" for="pin">Password</label>
+<input id="pin" type="password" maxlength="64" autocomplete="current-password">
+<p id="loginErr" class="text-sm text-red-400 mt-2 hidden"></p>
+<button type="button" id="loginBtn" class="btn w-full mt-4">Unlock</button>
+</div>
+</section>
+
+<section id="dashView" class="hidden">
+<nav id="tabs" class="flex flex-wrap gap-2 mb-6">
+<button type="button" data-tab="orders" class="btn !py-2 !px-4 text-sm">Orders</button>
+<button type="button" data-tab="products" class="btn o !py-2 !px-4 text-sm">Products</button>
+<button type="button" data-tab="sections" class="btn o !py-2 !px-4 text-sm">Sections</button>
+<button type="button" data-tab="security" class="btn o !py-2 !px-4 text-sm">Security</button>
+</nav>
+
+<div id="tab-orders">
+<h2 class="font-serif text-2xl font-bold mb-3">Incoming orders</h2>
+<p class="note mb-4">Orders from the live site land here. Add Vercel KV if you want them to persist across deploys.</p>
+<div id="orderList" class="space-y-3"></div>
+</div>
+
+<div id="tab-products" class="hidden">
+<h2 class="font-serif text-2xl font-bold mb-3">Products</h2>
+<form id="prodForm" class="tile rounded-3xl p-5 grid md:grid-cols-2 gap-3 mb-6">
+<input type="hidden" id="pid">
+<div><label class="field-label" for="pname">Name</label><input id="pname" maxlength="80" required></div>
+<div><label class="field-label" for="pcat">Section</label><select id="pcat"></select></div>
+<div class="md:col-span-2 field"><label class="field-label" for="pdesc">Description</label>
+<div class="composer composer-sm"><textarea id="pdesc" rows="4" maxlength="400" placeholder="Short product details…"></textarea></div>
+</div>
+<div><label class="field-label" for="pprice">Price label</label><input id="pprice" maxlength="40" placeholder="Ask for price"></div>
+<div><label class="field-label" for="ptag">Tag</label>
+<select id="ptag"><option value="">None</option><option>Hot</option><option>New</option></select></div>
+<div class="md:col-span-2"><label class="field-label" for="pimg">Image URL (https only)</label><input id="pimg" maxlength="400" placeholder="https://..."></div>
+<div class="md:col-span-2 flex gap-2">
+<button class="btn" type="submit">Save product</button>
+<button class="btn ghost" type="button" id="prodReset">Clear form</button>
+</div>
+</form>
+<div class="table-wrap"><table><thead><tr><th></th><th>Name</th><th>Section</th><th>Tag</th><th></th></tr></thead><tbody id="prodRows"></tbody></table></div>
+</div>
+
+<div id="tab-sections" class="hidden">
+<h2 class="font-serif text-2xl font-bold mb-3">Product sections</h2>
+<p class="note mb-4">Add or remove sections such as Gadgets. Removing a section also removes its products.</p>
+<form id="catForm" class="tile rounded-3xl p-5 grid md:grid-cols-2 gap-3 mb-6">
+<input type="hidden" id="cold">
+<div><label class="field-label" for="cname">Section name</label><input id="cname" maxlength="40" required placeholder="Gadgets"></div>
+<div><label class="field-label" for="cicon">Icon id</label>
+<select id="cicon">
+<option>sparkles</option><option>tag</option><option>bolt</option><option>shopping-bag</option>
+<option>star</option><option>device-phone-mobile</option><option>gift</option>
+</select></div>
+<div class="md:col-span-2"><label class="field-label" for="cdesc">Short description</label><input id="cdesc" maxlength="120"></div>
+<div class="md:col-span-2"><label class="field-label" for="cimg">Cover image URL (https)</label><input id="cimg" maxlength="400"></div>
+<div class="md:col-span-2 flex gap-2">
+<button class="btn" type="submit">Save section</button>
+<button class="btn ghost" type="button" id="catReset">Clear form</button>
+</div>
+</form>
+<div class="table-wrap"><table><thead><tr><th></th><th>Section</th><th>Description</th><th></th></tr></thead><tbody id="catRows"></tbody></table></div>
+</div>
+
+<div id="tab-security" class="hidden">
+<h2 class="font-serif text-2xl font-bold mb-3">Password</h2>
+<div class="tile rounded-3xl p-5 max-w-lg">
+<p class="note">The admin password lives in Vercel, not in this browser.</p>
+<ol class="text-sm text-mu mt-3 space-y-2 list-decimal pl-5">
+<li>Open the Vercel project → Settings → Environment Variables.</li>
+<li>Set <code>ADMIN_PASSWORD</code> to a long secret.</li>
+<li>Set <code>ADMIN_SECRET</code> to another random string (signs the login cookie).</li>
+<li>Optional: add Vercel KV so orders and products survive deploys.</li>
+<li>Redeploy after changing env vars.</li>
+</ol>
+</div>
+</div>
+</section>
+</div>
+<script src="js/icons.js"></script>
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/staff-gate.js"></script>
+<script src="js/motion.js"></script>
+</body>
+</html>
